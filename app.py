@@ -3,14 +3,12 @@ import streamlit as st
 from college_data import college_data
 from ml_chatbot import get_answer
 
-# Page Configuration
 st.set_page_config(
     page_title="College Enquiry Chatbot",
     page_icon="🎓",
     layout="wide"
 )
 
-# Custom CSS
 st.markdown("""
 <style>
 .stApp {
@@ -28,7 +26,6 @@ st.markdown("""
 
 .main-title h1 {
     color: white;
-    margin-bottom: 5px;
 }
 
 .main-title p {
@@ -50,9 +47,7 @@ section[data-testid="stSidebar"] {
 
 # Sidebar
 st.sidebar.title("🎓 College Information")
-
 st.sidebar.write(college_data["college_name"])
-
 st.sidebar.divider()
 
 st.sidebar.subheader("Available Enquiries")
@@ -89,8 +84,6 @@ st.sidebar.write("""
 
 st.sidebar.divider()
 
-st.sidebar.write("College Website")
-
 st.sidebar.markdown(
     "[Visit Official Website](https://biew.ac.in)"
 )
@@ -106,7 +99,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# Initialize Chat History
+# Chat history
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
@@ -117,22 +110,20 @@ if st.button("🗑️ Clear Chat"):
     st.rerun()
 
 
-# Display Previous Messages
+# Display previous messages
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.write(message["content"])
 
 
-# Chat Input
+# User input
 question = st.chat_input(
     "💬 Type your college enquiry here..."
 )
 
 
-# Process User Question
 if question:
 
-    # Display User Message
     st.session_state.messages.append({
         "role": "user",
         "content": question
@@ -141,7 +132,6 @@ if question:
     with st.chat_message("user"):
         st.write(question)
 
-    # Get ML Chatbot Answer
     category = get_answer(question)
 
     department_names = {
@@ -160,7 +150,7 @@ if question:
             "How can I help you?"
         )
 
-    # Thank You
+    # Thank you
     elif category == "thanks":
         answer = (
             "You're welcome! 😊\n\n"
@@ -174,7 +164,7 @@ if question:
             "of Engineering for Women. Goodbye! 👋"
         )
 
-    # How Are You
+    # How are you
     elif category == "how_are_you":
         answer = (
             "I'm doing great! 😊\n\n"
@@ -182,7 +172,7 @@ if question:
             "What would you like to know?"
         )
 
-    # Unknown Question
+    # Unknown
     elif category == "unknown":
         answer = (
             "Sorry, I can help you with college-related "
@@ -207,14 +197,13 @@ if question:
             ]
         )
 
-    # Individual Department
+    # Individual department
     elif category in department_names:
         department = department_names[category]
         answer = college_data["departments"][department]
 
     # HOD and Staff
     elif category.startswith("hod_") or category.startswith("staff_"):
-
         department_code = category.split("_", 1)[1]
         department = department_names[department_code]
 
@@ -229,7 +218,7 @@ if question:
                 + college_data["hod_staff"][department]["Staff"]
             )
 
-    # All Labs
+    # All labs
     elif category == "labs":
         answer = "Available Lab Details:\n" + "\n".join(
             [
@@ -238,9 +227,8 @@ if question:
             ]
         )
 
-    # Individual Lab
+    # Individual lab
     elif category.startswith("lab_"):
-
         department_code = category.split("_", 1)[1]
         department = department_names[department_code]
 
@@ -249,7 +237,7 @@ if question:
             + college_data["labs"][department]
         )
 
-    # Contact Phone
+    # Contact phone
     elif category == "contact_phone":
         answer = (
             "College Phone Number: "
@@ -258,7 +246,7 @@ if question:
             + college_data["contact"]["office"]
         )
 
-    # Contact Email
+    # Contact email
     elif category == "contact_email":
         answer = (
             "College Email: "
@@ -279,32 +267,20 @@ if question:
             + college_data["address"]
         )
 
-    # Hostel Facilities
-    elif category == "hostel_facilities":
-        answer = college_data["hostel_facilities"]
-
-    # Hostel Fees
-    elif category == "hostel_fees":
-        answer = college_data["hostel_fees"]
-
-    # Other College Information
+    # Other college information
     elif category in college_data:
         answer = college_data[category]
 
-    # Default
     else:
         answer = (
-            "Sorry, I can help you with college-related "
-            "questions only."
+            "Sorry, I can help you with college-related questions only."
         )
 
-    # Save Assistant Response
     st.session_state.messages.append({
         "role": "assistant",
         "content": answer
     })
 
-    # Display Assistant Response
     with st.chat_message("assistant"):
         st.write(answer)
 
