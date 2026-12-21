@@ -81,13 +81,17 @@ question_vectors = vectorizer.fit_transform(questions)
 
 def get_answer(user_question):
 
-    normalized = " ".join(user_question.lower().strip().split())
+    normalized = " ".join(
+        user_question.lower().strip().split()
+    )
 
-    # Greetings
+    # Greeting
     greetings = [
         "hi", "hello", "hey", "hai",
-        "good morning", "good afternoon",
-        "good evening", "hii", "heyy"
+        "hii", "heyy",
+        "good morning",
+        "good afternoon",
+        "good evening"
     ]
 
     if normalized in greetings:
@@ -102,20 +106,23 @@ def get_answer(user_question):
 
     # Goodbye
     if normalized in [
-        "bye", "goodbye", "see you",
-        "see you later"
+        "bye", "goodbye",
+        "see you", "see you later"
     ]:
         return "goodbye"
 
     # How are you
-    if normalized in ["how are you", "how r u"]:
+    if normalized in [
+        "how are you", "how r u"
+    ]:
         return "how_are_you"
 
-    # Machine Learning question matching
+    # Machine Learning
     user_vector = vectorizer.transform([normalized])
 
     similarity = cosine_similarity(
-        user_vector, question_vectors
+        user_vector,
+        question_vectors
     )
 
     best_match = similarity.argmax()
